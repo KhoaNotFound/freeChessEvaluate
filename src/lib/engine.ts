@@ -16,6 +16,14 @@ export function parseInfo(line: string, turn: 'w' | 'b'): Eval | null {
   }
 }
 
+/** Dùng khoảng nửa số nhân CPU để máy vẫn mượt; tối đa 8, máy ít RAM tối đa 2. */
+export function engineCount(
+  cores = navigator.hardwareConcurrency || 2,
+  memory = (navigator as { deviceMemory?: number }).deviceMemory ?? 8,
+): number {
+  return Math.max(1, Math.min(Math.floor(cores / 2), memory < 4 ? 2 : 8))
+}
+
 /** Mỗi lần chỉ phân tích một thế cờ; bên gọi phải chờ xong mới gọi tiếp. */
 export class Engine {
   private worker = new Worker(`${import.meta.env.BASE_URL}engine/stockfish-19-lite-single.js`)
@@ -57,7 +65,8 @@ export class Engine {
         }
       },
       `position fen ${fen}`,
-      'go depth 18 movetime 1000',
+      // Đo trên ván mẫu: độ sâu 16 chọn nước tốt ngang độ sâu 18 mà nhẹ hơn khoảng một nửa.
+      'go depth 16 movetime 1000',
     )
   }
 

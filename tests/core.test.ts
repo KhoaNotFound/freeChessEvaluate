@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { currentFen, initNav, navReducer } from '../src/hooks/useGameNavigation'
 import { classify, formatEval, gradeMove, terminalEval, whiteWinPercent, type Eval } from '../src/lib/classify'
 import { isBookMove, openingName } from '../src/lib/openings'
-import { parseInfo } from '../src/lib/engine'
+import { engineCount, parseInfo } from '../src/lib/engine'
 import { parsePgn, tryMove, uciToSan } from '../src/lib/pgn'
 
 const game = parsePgn(readFileSync('tests/fixtures/sample.pgn', 'utf8'))
@@ -34,6 +34,9 @@ describe('điểm số', () => {
     expect(parseInfo('info depth 12 seldepth 3 score cp 50 nodes 1 pv e7e5 g1f3', 'b')).toMatchObject({ cp: -50, best: 'e7e5', depth: 12 })
     expect(parseInfo('info depth 5 score mate -2 pv a2a3', 'w')?.mate).toBe(-2)
     expect(parseInfo('info depth 5 score cp 9 lowerbound pv a2a3', 'w')).toBeNull()
+  })
+  it('chọn số engine theo cấu hình máy', () => {
+    expect([engineCount(1, 8), engineCount(4, 8), engineCount(20, 8), engineCount(8, 2)]).toEqual([1, 2, 8, 2])
   })
   it('tính tỉ lệ thắng và định dạng', () => {
     expect(whiteWinPercent(ev({ cp: 0 }))).toBe(50)
