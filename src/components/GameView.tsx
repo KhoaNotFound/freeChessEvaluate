@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAnalysis } from '../hooks/useAnalysis'
 import { useGameNavigation } from '../hooks/useGameNavigation'
-import { gradeMove } from '../lib/classify'
+import { EVAL_VERSION, gradeMove } from '../lib/classify'
 import { loadBook, openingName, type Book } from '../lib/openings'
 import { resultText, uciToSan, type ParsedGame } from '../lib/pgn'
 import { saveAnalysis, type StoredGame } from '../lib/supabase'
@@ -27,12 +27,15 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
     () => [fen, ...(move ? [move.before] : []), ...state.branch.flatMap((m) => [m.before, m.after]), ...mainFens],
     [fen, move, state.branch, mainFens],
   )
-  const { evals, error } = useAnalysis(stored.analysis ?? {}, wanted)
+  // Kết quả theo cách phân tích cũ thì bỏ qua để phân tích lại.
+  const [savedEvals] = useState(() =>
+    Object.fromEntries(Object.entries(stored.analysis ?? {}).filter(([, e]) => e.v === EVAL_VERSION)))
+  const { evals, error } = useAnalysis(savedEvals, wanted)
   const doneCount = mainFens.filter((f) => evals[f]).length
   const total = mainFens.length
 
   // Lưu theo từng đợt để đóng trang giữa chừng không mất hết kết quả.
-  const saved = useRef(mainFens.filter((f) => stored.analysis?.[f]).length)
+  const saved = useRef(mainFens.filter((f) => savedEvals[f]).length)
   useEffect(() => {
     if (doneCount <= saved.current || (doneCount < total && doneCount - saved.current < 20)) return
     saved.current = doneCount
@@ -56,8 +59,9 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
   const inBranch = state.branch.length > 0
   const atMainEnd = !inBranch && state.ply === game.moves.length
   const now = evals[fen]
-  const grade = move ? gradeMove(move, evals, book) : undefined
-  const opening = openingName(book, [...state.main.slice(0, state.ply), ...state.branch.slice(0, state.branchPly)])
+  const path = [...state.main.slice(0, state.ply), ...state.branch.slice(0, state.branchPly)]
+  const grade = move ? gradeMove(move, evals, book, path.at(-2)) : undefined
+  const opening = openingName(book, path)
   const [top, bottom] = flipped ? [game.white, game.black] : [game.black, game.white]
 
   return (

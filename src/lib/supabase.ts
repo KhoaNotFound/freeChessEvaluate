@@ -27,7 +27,6 @@ export interface CommentRequest {
   best: string
   pv: string[]
   reply: string[]
-  grade: string
 }
 
 const SUMMARY = 'id, white, black, result, played_at'
@@ -90,7 +89,9 @@ export async function saveAnalysis(id: string, analysis: EvalMap) {
 export async function findComment(fenBefore: string, move: string): Promise<string | null> {
   if (!supabase) return null
   const row = check(
-    await supabase.from('move_comments').select('comment').eq('fen_before', fenBefore).eq('move_uci', move).maybeSingle(),
+    // Lời bình kiểu cũ (không có mục "Ý đồ") được coi như chưa có, để tạo lại theo mẫu mới.
+    await supabase.from('move_comments').select('comment').eq('fen_before', fenBefore).eq('move_uci', move)
+      .like('comment', 'Ý đồ:%').maybeSingle(),
   )
   return row?.comment ?? null
 }

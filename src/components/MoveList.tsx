@@ -20,8 +20,8 @@ export function MoveList({ state, evals, book, dispatch }: Props) {
     if (el && box.current) box.current.scrollTop = el.offsetTop - box.current.clientHeight / 2
   }, [state])
 
-  const render = (m: MoveNode, i: number, current: boolean, onClick: () => void) => {
-    const grade = gradeMove(m, evals, book)
+  const render = (m: MoveNode, i: number, previous: MoveNode | undefined, current: boolean, onClick: () => void) => {
+    const grade = gradeMove(m, evals, book, previous)
     const number = m.before.split(' ')[5]
     return (
       <span key={i} className="move-cell">
@@ -37,11 +37,11 @@ export function MoveList({ state, evals, book, dispatch }: Props) {
   const inBranch = state.branch.length > 0
   return (
     <div className="moves" ref={box}>
-      {state.main.map((m, i) => render(m, i, !inBranch && state.ply === i + 1, () => dispatch({ type: 'goto', ply: i + 1 })))}
+      {state.main.map((m, i) => render(m, i, state.main[i - 1], !inBranch && state.ply === i + 1, () => dispatch({ type: 'goto', ply: i + 1 })))}
       {inBranch && (
         <div className="branch">
           <strong>Đi thử:</strong>
-          {state.branch.map((m, i) => render(m, i, state.branchPly === i + 1, () => dispatch({ type: 'gotoBranch', ply: i + 1 })))}
+          {state.branch.map((m, i) => render(m, i, state.branch[i - 1] ?? state.main[state.ply - 1], state.branchPly === i + 1, () => dispatch({ type: 'gotoBranch', ply: i + 1 })))}
         </div>
       )}
     </div>

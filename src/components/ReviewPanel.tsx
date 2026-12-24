@@ -42,7 +42,7 @@ export function ReviewPanel({ move, grade, opening, before, after }: Props) {
     try {
       const text = await requestComment({
         fenBefore: move.before, move: move.uci, before: score(before), after: score(after),
-        best: before.best, pv: before.pv, reply: after.pv, grade: GRADES[grade].label,
+        best: before.best, pv: before.pv, reply: after.pv,
       })
       setComments((c) => ({ ...c, [key]: text }))
     } catch (e) {
@@ -60,9 +60,12 @@ export function ReviewPanel({ move, grade, opening, before, after }: Props) {
         {loss >= 2 && `, giảm khoảng ${Math.round(loss)}% cơ hội thắng`}.
       </p>
       {opening && <p>Khai cuộc: <strong>{opening}</strong></p>}
-      {grade !== 'best' && grade !== 'book' && bestLine.length > 0 && <p>Nên đi <strong>{bestLine[0]}</strong> <span className="muted">({bestLine.slice(0, 6).join(' ')})</span></p>}
+      {move.uci !== before.best && grade !== 'book' && bestLine.length > 0 && <p>Nên đi <strong>{bestLine[0]}</strong> <span className="muted">({bestLine.slice(0, 6).join(' ')})</span></p>}
       {comments[key]
-        ? <blockquote>{comments[key]}</blockquote>
+        ? <blockquote>{comments[key].split('\n').map((line, i) => {
+            const colon = line.indexOf(':') + 1
+            return <p key={i}><strong>{line.slice(0, colon)}</strong>{line.slice(colon)}</p>
+          })}</blockquote>
         : <button className="primary" disabled={!!busy || !supabase} onClick={comment}>{busy === key ? 'Đang viết lời bình…' : 'Bình luận'}</button>}
       {!supabase && <p className="muted">Lời bình AI cần kết nối Supabase.</p>}
       {error?.key === key && <p className="error" role="alert">{error.text}</p>}

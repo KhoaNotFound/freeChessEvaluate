@@ -1,4 +1,4 @@
-import { terminalEval, type Eval } from './classify'
+import { EVAL_VERSION, terminalEval, type Eval } from './classify'
 
 /** Đọc một dòng "info ..." của UCI; đổi điểm sang góc nhìn của Trắng. */
 export function parseInfo(line: string, turn: 'w' | 'b'): Eval | null {
@@ -13,6 +13,7 @@ export function parseInfo(line: string, turn: 'w' | 'b'): Eval | null {
     best: moves[0],
     pv: moves.slice(0, 8),
     depth: Number(line.match(/\bdepth (\d+)/)?.[1] ?? 0),
+    v: EVAL_VERSION,
   }
 }
 
@@ -38,7 +39,7 @@ export class Engine {
       this.failure = new Error('Không chạy được Stockfish trong trình duyệt này.')
       this.onFail(this.failure)
     }
-    this.ready = this.run<void>((line, done) => line === 'uciok' && done(), 'uci')
+    this.ready = this.run<void>((line, done) => line === 'uciok' && done(), 'uci', 'setoption name MultiPV value 2')
   }
 
   private run<T>(handle: (line: string, done: (v: T) => void) => void, ...commands: string[]) {
@@ -56,12 +57,18 @@ export class Engine {
     await this.ready
     const turn = fen.split(' ')[1] as 'w' | 'b'
     let last: Eval | null = null
+    let second: Eval | null = null
     return this.run<Eval>(
       (line, done) => {
-        if (line.startsWith('info ')) last = parseInfo(line, turn) ?? last
-        else if (line.startsWith('bestmove')) {
+        if (line.startsWith('info ')) {
+          const info = parseInfo(line, turn)
+          if (!info) return
+          if (/ multipv 2 /.test(line)) second = info
+          else last = info
+        } else if (line.startsWith('bestmove')) {
           const best = line.split(' ')[1]
-          done(last ? { ...last, best } : { cp: 0, best, pv: [best], depth: 0 })
+          if (!last) return done({ cp: 0, best, pv: [best], depth: 0, v: EVAL_VERSION })
+          done({ ...last, best, ...(second && { second: { cp: second.cp, mate: second.mate } }) })
         }
       },
       `position fen ${fen}`,
