@@ -1,4 +1,4 @@
-import { withSupabase } from 'npm:@supabase/server@1'
+import { withSupabase } from 'npm:@supabase/server@1.10.0'
 import { Chess } from 'npm:chess.js@1.4.0'
 
 const SYSTEM = `Bạn là một kiện tướng cờ vua kiêm nhà phê bình, bình luận ván đấu bằng tiếng Việt cho người chơi tầm 1100-1200 Elo.
