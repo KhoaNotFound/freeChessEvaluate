@@ -1,0 +1,31 @@
+[Event "Live Chess"]
+[Site "Chess.com"]
+[Date "2026.12.24"]
+[Round "-"]
+[White "PlayerWhite"]
+[Black "PlayerBlack"]
+[Result "1-0"]
+[CurrentPosition "2R2bkQ/1r3p2/4pB2/8/1p1P4/4P2P/1q3P2/6K1 b - - 4 44"]
+[Timezone "UTC"]
+[ECO "A40"]
+[ECOUrl "https://www.chess.com/openings/Modern-Defense-with-1-d4-2.c4-Bg7-3.Nf3"]
+[UTCDate "2026.12.24"]
+[UTCTime "09:08:39"]
+[WhiteElo "1164"]
+[BlackElo "1140"]
+[TimeControl "600"]
+[Termination "PlayerWhite won by checkmate"]
+[StartTime "09:08:39"]
+[EndDate "2026.12.24"]
+[EndTime "09:27:42"]
+[Link "https://www.chess.com/analysis/game/live/123456789/games?flip=false&move=1"]
+[WhiteTitle ""]
+[BlackTitle ""]
+
+1. d4 g6 2. c4 Bg7 3. Nf3 e6 4. b3 Ne7 5. Bb2 d5 6. e3 a6 7. Be2 Bd7 8. Nbd2 b5
+9. cxd5 Nxd5 10. Ne4 O-O 11. O-O Nc6 12. Rc1 Rc8 13. a3 Na5 14. Ne5 Nf6 15.
+Nxf6+ Bxf6 16. a4 Nb7 17. axb5 Bxb5 18. Bxb5 axb5 19. Nc6 Qd6 20. Qf3 Bg7 21.
+Rc2 Nd8 22. Na7 Rb8 23. Rfc1 Rb7 24. Nc6 Nxc6 25. Rxc6 Qd7 26. Ba3 Rc8 27. Qf4
+Ra7 28. Bb4 h5 29. h3 Qd8 30. Bc5 Rb7 31. Bb4 Qd5 32. Ba5 Qxb3 33. Bxc7 Qd5 34.
+Rd6 Qb3 35. Rd8+ Rxd8 36. Bxd8 Qb2 37. Rc8 Kh7 38. g4 b4 39. gxh5 gxh5 40. Qh4
+Kh6 41. Qg5+ Kh7 42. Qxh5+ Kg8 43. Bf6+ Bf8 44. Qh8# 1-0
