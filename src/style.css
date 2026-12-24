@@ -4,11 +4,11 @@
   --text: light-dark(#222, #ecece6); --muted: light-dark(#62665f, #a5aaa3);
   --line: light-dark(#d9dad3, #3d433e); --accent: #3f7048;
   --best: #2f8a5b; --good: #6b8f3a; --inaccuracy: #b98a10; --mistake: #cf6a1c; --blunder: #c93434;
-  font: 16px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg);
+  font: 19px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg);
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-#root { max-width: 1160px; margin: auto; padding: 12px 16px; }
+#root { max-width: 1280px; margin: auto; padding: 12px 16px; }
 h1 { font-size: 1.35rem; margin: 0; } h2 { font-size: 1.1rem; margin: 0 0 8px; } p { margin: 0 0 8px; }
 .muted { color: var(--muted); } .error { color: light-dark(#b32020, #ff8a80); } .center { text-align: center; margin-top: 20vh; }
 a { color: inherit; }
@@ -37,11 +37,11 @@ footer { margin: 28px 0 8px; font-size: .85rem; }
 .game-view { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: 22px; align-items: start; }
 .board-side { width: 100%; max-width: calc(100vh - 190px); min-width: 0; justify-self: center; }
 .board-row { display: flex; gap: 8px; } .board { position: relative; flex: 1; min-width: 0; }
-.player { font-weight: 600; margin: 4px 0 4px 36px; overflow-wrap: anywhere; }
+.player { font-weight: 600; margin: 4px 0 4px 48px; overflow-wrap: anywhere; }
 .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.evalbar { position: relative; width: 28px; background: #333; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
+.evalbar { position: relative; width: 40px; background: #333; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); }
 .evalbar .white { position: absolute; bottom: 0; width: 100%; background: #f4f4ee; transition: height .3s; }
-.evalbar span { position: absolute; width: 100%; text-align: center; font-size: 10px; font-weight: 600; }
+.evalbar span { position: absolute; width: 100%; text-align: center; font-size: 13px; font-weight: 600; }
 .evalbar .on-white { bottom: 3px; color: #222; } .evalbar .on-black { top: 3px; color: #fff; }
 .evalbar.flipped .white { bottom: auto; top: 0; }
 .evalbar.flipped .on-white { bottom: auto; top: 3px; } .evalbar.flipped .on-black { top: auto; bottom: 3px; }
@@ -54,9 +54,14 @@ footer { margin: 28px 0 8px; font-size: .85rem; }
 .review { min-height: 170px; } .review p:last-child { margin-bottom: 0; }
 .review blockquote { margin: 10px 0 0; padding: 0; white-space: pre-wrap; }
 .badge { font-size: .85rem; padding: 2px 9px; border-radius: 99px; color: #fff; }
+.square-badge { position: absolute; z-index: 10; pointer-events: none; width: 5%; min-width: 20px; aspect-ratio: 1; padding: 0; display: grid; place-items: center;
+  font-size: clamp(11px, 1.3vw, 17px); font-weight: 800; line-height: 1; letter-spacing: -.12em; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); animation: badge-in .15s .15s backwards; }
+@keyframes badge-in { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .square-badge { animation: none; } }
+.badge.book { background: #8a5a35; }
 .badge.best, .badge.excellent { background: #2a7a50; } .badge.good { background: #587730; } .badge.inaccuracy { background: #8a6508; }
 .badge.mistake { background: #b1540f; } .badge.blunder { background: var(--blunder); }
-.moves { position: relative; max-height: 340px; overflow: auto; display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+.moves { position: relative; max-height: 400px; overflow: auto; display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
 .move-cell { display: inline-flex; align-items: center; gap: 3px; }
 .move { padding: 2px 6px; border-color: transparent; } .move.current { background: var(--accent); color: #fff; }
 .mark { font-style: normal; font-weight: 700; font-size: .8em; margin-left: 3px; } .move.current .mark { color: inherit; }

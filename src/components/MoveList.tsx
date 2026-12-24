@@ -1,16 +1,18 @@
 import { useEffect, useRef } from 'react'
 import type { EvalMap } from '../hooks/useAnalysis'
 import type { NavAction, NavState } from '../hooks/useGameNavigation'
-import { classify, GRADES } from '../lib/classify'
+import { GRADES, gradeMove } from '../lib/classify'
+import type { Book } from '../lib/openings'
 import type { MoveNode } from '../lib/pgn'
 
 interface Props {
   state: NavState
   evals: EvalMap
+  book: Book
   dispatch: (a: NavAction) => void
 }
 
-export function MoveList({ state, evals, dispatch }: Props) {
+export function MoveList({ state, evals, book, dispatch }: Props) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     // Chỉ cuộn khung danh sách, không cuộn cả trang.
@@ -19,9 +21,7 @@ export function MoveList({ state, evals, dispatch }: Props) {
   }, [state])
 
   const render = (m: MoveNode, i: number, current: boolean, onClick: () => void) => {
-    const before = evals[m.before]
-    const after = evals[m.after]
-    const grade = before && after ? classify(m, before, after) : null
+    const grade = gradeMove(m, evals, book)
     const number = m.before.split(' ')[5]
     return (
       <span key={i} className="move-cell">

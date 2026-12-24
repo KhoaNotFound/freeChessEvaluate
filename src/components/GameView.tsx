@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAnalysis } from '../hooks/useAnalysis'
 import { useGameNavigation } from '../hooks/useGameNavigation'
+import { gradeMove } from '../lib/classify'
+import { loadBook, openingName, type Book } from '../lib/openings'
 import { resultText, uciToSan, type ParsedGame } from '../lib/pgn'
 import { saveAnalysis, type StoredGame } from '../lib/supabase'
 import { Board } from './Board'
@@ -14,6 +16,11 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
   const [flipped, setFlipped] = useState(false)
   const [bestOn, setBestOn] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [book, setBook] = useState<Book>({})
+  useEffect(() => {
+    // Thiếu sách khai cuộc thì app vẫn chấm bằng Stockfish như thường.
+    loadBook().then(setBook).catch((e) => console.warn('Không tải được sách khai cuộc', e))
+  }, [])
 
   const mainFens = useMemo(() => [game.startFen, ...game.moves.map((m) => m.after)], [game])
   const wanted = useMemo(
@@ -49,6 +56,8 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
   const inBranch = state.branch.length > 0
   const atMainEnd = !inBranch && state.ply === game.moves.length
   const now = evals[fen]
+  const grade = move ? gradeMove(move, evals, book) : undefined
+  const opening = openingName(book, [...state.main.slice(0, state.ply), ...state.branch.slice(0, state.branchPly)])
   const [top, bottom] = flipped ? [game.white, game.black] : [game.black, game.white]
 
   return (
@@ -57,7 +66,7 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
         <p className="player">{top}</p>
         <div className="board-row">
           <EvalBar value={now} flipped={flipped} />
-          <Board fen={fen} lastMove={move} best={bestOn ? now?.best : undefined} flipped={flipped}
+          <Board fen={fen} lastMove={move} grade={grade} best={bestOn ? now?.best : undefined} flipped={flipped}
             onMove={(m) => dispatch({ type: 'play', move: m })} />
         </div>
         <p className="player">{bottom}</p>
@@ -87,8 +96,8 @@ export function GameView({ stored, game }: { stored: StoredGame; game: ParsedGam
               : 'Ván cờ đã kết thúc ở thế này.'}
           </div>
         )}
-        <ReviewPanel move={move} before={move ? evals[move.before] : undefined} after={now} />
-        <MoveList state={state} evals={evals} dispatch={dispatch} />
+        <ReviewPanel move={move} grade={grade} opening={opening} before={move ? evals[move.before] : undefined} after={now} />
+        <MoveList state={state} evals={evals} book={book} dispatch={dispatch} />
       </div>
     </main>
   )

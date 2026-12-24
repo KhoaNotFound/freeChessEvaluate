@@ -1,18 +1,28 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Chessboard } from 'react-chessboard'
+import { GRADES, type Grade } from '../lib/classify'
 import { legalTargets, tryMove, type MoveNode } from '../lib/pgn'
 
 interface Props {
   fen: string
   lastMove: MoveNode | null
+  grade?: Grade
   best?: string
   flipped: boolean
   onMove: (move: MoveNode) => void
 }
 
+/** Đặt nhãn ở góc trên bên phải của ô, tính theo chiều bàn cờ đang hiển thị. */
+function badgePosition(square: string, flipped: boolean): CSSProperties {
+  const file = square.charCodeAt(0) - 97
+  const row = 8 - Number(square[1])
+  const [col, line] = flipped ? [7 - file, 7 - row] : [file, row]
+  return { right: `${(7 - col) * 12.5}%`, top: `${line * 12.5}%` }
+}
+
 const PIECES = [['q', 'Hậu'], ['r', 'Xe'], ['b', 'Tượng'], ['n', 'Mã']] as const
 
-export function Board({ fen, lastMove, best, flipped, onMove }: Props) {
+export function Board({ fen, lastMove, grade, best, flipped, onMove }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
   const [promotion, setPromotion] = useState<{ from: string; to: string } | null>(null)
   useEffect(() => { setSelected(null); setPromotion(null) }, [fen])
@@ -56,6 +66,17 @@ export function Board({ fen, lastMove, best, flipped, onMove }: Props) {
           },
         }}
       />
+      {lastMove && grade && (
+        <span
+          key={fen}
+          className={`square-badge badge ${grade}`}
+          style={badgePosition(lastMove.uci.slice(2, 4), flipped)}
+          role="img"
+          aria-label={GRADES[grade].label}
+        >
+          {GRADES[grade].symbol}
+        </span>
+      )}
       {promotion && (
         <div className="promotion" role="dialog" aria-label="Chọn quân phong cấp">
           <p>Phong cấp thành</p>

@@ -27,3 +27,5 @@ Không đưa secret key của Supabase hay Gemini key vào biến `VITE_*`, vì 
 ## Giấy phép
 
 GPL-3.0. App phân phối kèm [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0).
+
+Sách khai cuộc `public/openings.json` tạo từ [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0) bằng `scripts/build-openings.mjs`.

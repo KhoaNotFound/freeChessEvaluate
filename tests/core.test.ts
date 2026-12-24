@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { currentFen, initNav, navReducer } from '../src/hooks/useGameNavigation'
-import { classify, formatEval, terminalEval, whiteWinPercent, type Eval } from '../src/lib/classify'
+import { classify, formatEval, gradeMove, terminalEval, whiteWinPercent, type Eval } from '../src/lib/classify'
+import { isBookMove, openingName } from '../src/lib/openings'
 import { parseInfo } from '../src/lib/engine'
 import { parsePgn, tryMove, uciToSan } from '../src/lib/pgn'
 
@@ -47,6 +48,21 @@ describe('điểm số', () => {
     expect(classify(black, ev({ cp: 0 }), ev({ cp: -500 }))).toBe('excellent')
     expect(classify(black, ev({ mate: -2 }), ev({ cp: 0 }))).toBe('blunder')
     expect(classify(game.moves.at(-1)!, ev({ mate: 1, best: 'a1a1' }), ev({ over: '1-0' }))).toBe('best')
+  })
+})
+
+describe('sách khai cuộc', () => {
+  const book = JSON.parse(readFileSync('public/openings.json', 'utf8'))
+  it('nhận ra nước khai cuộc và tên khai cuộc, kể cả khi chưa có điểm', () => {
+    expect(gradeMove(game.moves[0], {}, book)).toBe('book')
+    const sicilian = parsePgn('1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6').moves
+    expect(sicilian.every((m) => isBookMove(book, m))).toBe(true)
+    expect(openingName(book, sicilian)).toContain('Najdorf')
+  })
+  it('ra khỏi sách thì chấm bằng engine', () => {
+    const last = game.moves.at(-1)!
+    expect(gradeMove(last, {}, book)).toBeUndefined()
+    expect(gradeMove(last, { [last.before]: ev({ mate: 1, best: last.uci }), [last.after]: ev({ over: '1-0' }) }, book)).toBe('best')
   })
 })
 

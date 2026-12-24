@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js'
+import { isBookMove, type Book } from './openings'
 import type { MoveNode } from './pgn'
 
 /** Mọi điểm số đều nhìn từ phía Trắng. */
@@ -11,12 +12,13 @@ export interface Eval {
   depth: number
 }
 
-export type Grade = 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'
+export type Grade = 'book' | 'best' | 'excellent' | 'good' | 'inaccuracy' | 'mistake' | 'blunder'
 
 export const GRADES: Record<Grade, { label: string; symbol: string }> = {
+  book: { label: 'Sách giáo khoa', symbol: '📖' },
   best: { label: 'Tốt nhất', symbol: '★' },
-  excellent: { label: 'Rất tốt', symbol: '✓' },
-  good: { label: 'Tốt', symbol: '·' },
+  excellent: { label: 'Rất tốt', symbol: '✓✓' },
+  good: { label: 'Tốt', symbol: '✓' },
   inaccuracy: { label: 'Thiếu chính xác', symbol: '?!' },
   mistake: { label: 'Sai lầm', symbol: '?' },
   blunder: { label: 'Sai lầm nghiêm trọng', symbol: '??' },
@@ -51,6 +53,14 @@ export function classify(move: MoveNode, before: Eval, after: Eval): Grade {
   if (loss < 10) return 'inaccuracy'
   if (loss < 20) return 'mistake'
   return 'blunder'
+}
+
+/** Nước khai cuộc có trong sách được ưu tiên; còn lại chờ Stockfish chấm xong mới xếp loại. */
+export function gradeMove(move: MoveNode, evals: Record<string, Eval>, book: Book): Grade | undefined {
+  if (isBookMove(book, move)) return 'book'
+  const before = evals[move.before]
+  const after = evals[move.after]
+  return before && after ? classify(move, before, after) : undefined
 }
 
 export function formatEval(e: Eval): string {
